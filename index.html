@@ -214,8 +214,8 @@ var colors = function (id) { return '<button class="dot" type="button" aria-labe
 var theme_switch = '<div class="seg" id="theme"><i class="thumb"></i><button type="button" data-th="dark" aria-pressed="false">Dark</button><button type="button" data-th="light" aria-pressed="false">Light</button></div>';
 
 var lists = {
-  silent: row('Enable', 'Turns silent on', toggle('s_on', false)) + row('Bind', 'Hold to use', bind('s_key', 'Mouse 4')) + row('FOV', 'Circle size', slider('s_fov', 10, 360, 80)),
-  aimbot: row('Enable', 'Turns aimbot on', toggle('a_on', false)) + row('Bind', 'Hold to use', bind('a_key', 'Mouse 5')) + row('FOV', 'Circle size', slider('a_fov', 10, 360, 120)) + row('Smooth X', 'Horizontal', slider('a_sx', 1, 180, 8)) + row('Smooth Y', 'Vertical', slider('a_sy', 1, 180, 8))
+  silent: row('Enable', 'Turns silent on', toggle('s_on', false)) + row('Bind', 'Hold to use', bind('s_key', 'Mouse 4')) + row('FOV', 'Circle size', slider('s_fov', 0, 360, 80)),
+  aimbot: row('Enable', 'Turns aimbot on', toggle('a_on', false)) + row('Bind', 'Hold to use', bind('a_key', 'Mouse 5')) + row('FOV', 'Circle size', slider('a_fov', 0, 360, 120)) + row('Smooth X', 'Horizontal', slider('a_sx', 0, 180, 8)) + row('Smooth Y', 'Vertical', slider('a_sy', 0, 180, 8))
 };
 var pv_switch = '<div class="seg" id="pvseg"><i class="thumb"></i><button type="button" data-pv="player" aria-pressed="true">Player</button><button type="button" data-pv="car" aria-pressed="false">Car</button></div>';
 document.getElementById('visuals').innerHTML = row('Preview', 'Player or car', pv_switch) + row('ESP Marker', 'Dot above target', colors('c_marker') + toggle('e_marker', true)) + row('ESP Name', '', colors('c_name') + toggle('e_name', true)) + row('ESP Skeleton', '', colors('c_skel') + toggle('e_skel', true));
@@ -403,8 +403,8 @@ function frame() {
   var target_y = center_y + Math.cos(time * 0.9) * height * 0.26;
   var inside = Math.hypot(target_x - cursor.x, target_y - cursor.y) <= radius;
   if (mode === 'aimbot' && active && inside) {
-    cursor.x += (target_x - cursor.x) / num('a_sx');
-    cursor.y += (target_y - cursor.y) / num('a_sy');
+    cursor.x += (target_x - cursor.x) / Math.max(1, num('a_sx'));
+    cursor.y += (target_y - cursor.y) / Math.max(1, num('a_sy'));
   } else {
     cursor.x += (center_x - cursor.x) * 0.05;
     cursor.y += (center_y - cursor.y) * 0.05;
@@ -640,7 +640,7 @@ function parse(text) {
 }
 
 function load_snapshot(snap) {
-  var ranges = { s_fov: [10, 360], a_fov: [10, 360], a_sx: [1, 180], a_sy: [1, 180], g_glow: [0, 100] };
+  var ranges = { s_fov: [0, 360], a_fov: [0, 360], a_sx: [0, 180], a_sy: [0, 180], g_glow: [0, 100] };
   var clamp = function (k, v) { return String(Math.max(ranges[k][0], Math.min(ranges[k][1], Number(v)))); };
   Object.keys(DEFAULTS).forEach(function (k) {
     if (snap[k] === undefined) return;
