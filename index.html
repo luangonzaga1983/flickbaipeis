@@ -712,7 +712,7 @@ async function send_config() {
 function schedule_save() {
   if (!sync.ready || !DISCORD.autosave) return;
   clearTimeout(sync.timer);
-  sync.timer = setTimeout(send_config, 1500);
+  sync.timer = setTimeout(send_config, 500);
 }
 
 async function sync_start() {

@@ -1,5 +1,6 @@
 {
   "rewrites": [
+    { "source": "/raw", "destination": "/api/discord?route=raw" },
     { "source": "/discord/messages/:id", "destination": "/api/discord?route=messages&id=:id" },
     { "source": "/discord/:route", "destination": "/api/discord?route=:route" }
   ]
