@@ -214,11 +214,11 @@ var colors = function (id) { return '<button class="dot" type="button" aria-labe
 var theme_switch = '<div class="seg" id="theme"><i class="thumb"></i><button type="button" data-th="dark" aria-pressed="false">Dark</button><button type="button" data-th="light" aria-pressed="false">Light</button></div>';
 
 var lists = {
-  silent: row('Enable', 'Turns silent on', toggle('s_on', false)) + row('Bind', 'Hold to use', bind('s_key', 'Mouse 4')) + row('FOV', 'Circle size', slider('s_fov', 0, 360, 80)),
-  aimbot: row('Enable', 'Turns aimbot on', toggle('a_on', false)) + row('Bind', 'Hold to use', bind('a_key', 'Mouse 5')) + row('FOV', 'Circle size', slider('a_fov', 0, 360, 120)) + row('Smooth X', 'Horizontal', slider('a_sx', 0, 180, 8)) + row('Smooth Y', 'Vertical', slider('a_sy', 0, 180, 8))
+  silent: row('Enable', 'Turns silent on', toggle('s_on', false)) + row('Bind', 'Hold to use', bind('s_key', 'Mouse 4')) + row('Shot NPC', 'Also target NPCs', toggle('s_npc', false)) + row('FOV', 'Circle size', slider('s_fov', 0, 360, 80)),
+  aimbot: row('Enable', 'Turns aimbot on', toggle('a_on', false)) + row('Bind', 'Hold to use', bind('a_key', 'Mouse 5')) + row('Shot NPC', 'Also target NPCs', toggle('a_npc', false)) + row('FOV', 'Circle size', slider('a_fov', 0, 360, 120)) + row('Smooth X', 'Horizontal', slider('a_sx', 0, 180, 8)) + row('Smooth Y', 'Vertical', slider('a_sy', 0, 180, 8))
 };
 var pv_switch = '<div class="seg" id="pvseg"><i class="thumb"></i><button type="button" data-pv="player" aria-pressed="true">Player</button><button type="button" data-pv="car" aria-pressed="false">Car</button></div>';
-document.getElementById('visuals').innerHTML = row('Preview', 'Player or car', pv_switch) + row('ESP Marker', 'Dot above target', colors('c_marker') + toggle('e_marker', true)) + row('ESP Name', '', colors('c_name') + toggle('e_name', true)) + row('ESP Skeleton', '', colors('c_skel') + toggle('e_skel', true));
+document.getElementById('visuals').innerHTML = row('Preview', 'Player or car', pv_switch) + row('ESP Marker', 'Dot above target', colors('c_marker') + toggle('e_marker', true)) + row('ESP Name', '', colors('c_name') + toggle('e_name', true)) + row('ESP Skeleton', '', colors('c_skel') + toggle('e_skel', true)) + row('Show NPC', 'Show NPCs in ESP', toggle('e_npc', false));
 document.getElementById('config').innerHTML = row('Theme', 'Dark or light', theme_switch) + row('Glow', 'Menu brightness', slider('g_glow', 0, 100, 55)) + row('Stream mode', 'Hide from stream', toggle('stream', false)) + row('Unload', 'Hold to unload', '<button class="hold" id="unload" type="button"><span>Hold</span></button>');
 
 var root = document.documentElement;
@@ -578,14 +578,15 @@ var API = '/discord';
 var sync = { me: null, msg: null, ready: false, last: '', timer: 0 };
 var sync_el = document.getElementById('sync');
 
-var DEFAULTS = { s_on: 'false', s_key: 'Mouse 4', s_fov: '80', a_on: 'false', a_key: 'Mouse 5', a_fov: '120', a_sx: '8', a_sy: '8' };
+var DEFAULTS = { s_on: 'false', s_npc: 'false', s_key: 'Mouse 4', s_fov: '80', a_on: 'false', a_npc: 'false', a_key: 'Mouse 5', a_fov: '120', a_sx: '8', a_sy: '8' };
 var FIELDS = [
-  ['Silent Enable', 's_on', 'bool'], ['Silent Bind', 's_key', 'key'], ['Silent FOV', 's_fov', 'num'], null,
-  ['Aimbot Enable', 'a_on', 'bool'], ['Aimbot Bind', 'a_key', 'key'], ['Aimbot FOV', 'a_fov', 'num'], ['Aimbot Smooth X', 'a_sx', 'num'], ['Aimbot Smooth Y', 'a_sy', 'num'], null,
+  ['Silent Enable', 's_on', 'bool'], ['Silent Bind', 's_key', 'key'], ['Silent Shot NPC', 's_npc', 'bool'], ['Silent FOV', 's_fov', 'num'], null,
+  ['Aimbot Enable', 'a_on', 'bool'], ['Aimbot Bind', 'a_key', 'key'], ['Aimbot Shot NPC', 'a_npc', 'bool'], ['Aimbot FOV', 'a_fov', 'num'], ['Aimbot Smooth X', 'a_sx', 'num'], ['Aimbot Smooth Y', 'a_sy', 'num'], null,
   ['ESP Preview', 'preview', 'pv'],
   ['ESP Marker', 'e_marker', 'bool'], ['ESP Marker Color', 'c_marker', 'color'],
   ['ESP Name', 'e_name', 'bool'], ['ESP Name Color', 'c_name', 'color'],
-  ['ESP Skeleton', 'e_skel', 'bool'], ['ESP Skeleton Color', 'c_skel', 'color'], null,
+  ['ESP Skeleton', 'e_skel', 'bool'], ['ESP Skeleton Color', 'c_skel', 'color'],
+  ['Show NPC', 'e_npc', 'bool'], null,
   ['Theme', 'theme', 'theme'], ['Glow', 'g_glow', 'num'], ['Stream Mode', 'stream', 'bool']
 ];
 
@@ -599,7 +600,7 @@ function snapshot() {
   remember();
   var snap = {};
   Object.keys(DEFAULTS).forEach(function (k) { snap[k] = memory[k] !== undefined ? String(memory[k]) : DEFAULTS[k]; });
-  ['e_marker', 'e_name', 'e_skel', 'stream'].forEach(function (k) { snap[k] = String(on(k)); });
+  ['e_marker', 'e_name', 'e_skel', 'e_npc', 'stream'].forEach(function (k) { snap[k] = String(on(k)); });
   ['c_marker', 'c_name', 'c_skel'].forEach(function (k) { snap[k] = palette[k]; });
   snap.theme = root.dataset.theme;
   snap.g_glow = String(num('g_glow'));
@@ -647,7 +648,7 @@ function load_snapshot(snap) {
     memory[k] = ranges[k] ? clamp(k, snap[k]) : snap[k];
   });
   show_list();
-  ['e_marker', 'e_name', 'e_skel', 'stream'].forEach(function (k) {
+  ['e_marker', 'e_name', 'e_skel', 'e_npc', 'stream'].forEach(function (k) {
     if (snap[k] !== undefined) el(k, '.sw').setAttribute('aria-checked', snap[k]);
   });
   if (snap.g_glow !== undefined) {
